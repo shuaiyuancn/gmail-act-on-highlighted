@@ -1,6 +1,6 @@
 # Gmail: act on highlighted row
 
-A userscript that lets `e` (archive) and `#` (delete) work on the highlighted email in Gmail's list, so you don't have to press `x` first.
+A userscript that lets `e` (archive) and `#` (delete) work on the highlighted email in Gmail's list, so you don't have to press `x` first. It also makes `Home` jump to the first row.
 
 ## Install
 
@@ -10,17 +10,17 @@ A userscript that lets `e` (archive) and `#` (delete) work on the highlighted em
 
 ## Use
 
-Move through the list with `j` and `k`, then press `e` or `#`. Press `z` to undo.
+Move through the list with `j` and `k`, then press `e` or `#`. Press `z` to undo. Press `Home` to go back to the first row on the page.
 
 If any emails are already checked, the shortcut applies to those, as it normally does in Gmail. Holding a key down acts on one email only.
 
 ## How it works
 
-Gmail gives keyboard focus to the highlighted row. When you press one of the keys and nothing is checked, the script ticks that row's checkbox and lets Gmail handle the key. It makes no network requests.
+Gmail gives keyboard focus to the highlighted row. When you press one of the keys and nothing is checked, the script ticks that row's checkbox and lets Gmail handle the key. For `Home`, it ticks and unticks the first row's checkbox, which moves Gmail's highlight there. It makes no network requests.
 
 To cover more shortcuts, add them to `KEYS` at the top of the script.
 
-The script relies on Gmail's internal class name for list rows (`zA`), so a Gmail redesign could break it. If that happens, the shortcuts go back to needing `x`.
+The script relies on Gmail's internal class name for list rows (`zA`), so a Gmail redesign could break it. If that happens, the shortcuts go back to needing `x` and `Home` stops moving the highlight.
 
 ## License
 

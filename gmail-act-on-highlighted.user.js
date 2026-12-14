@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Gmail: act on highlighted row
 // @namespace    https://github.com/shuaiyuancn/gmail-act-on-highlighted
-// @version      1.0.0
-// @description  Archive (e) or delete (#) the highlighted email in Gmail's list without pressing x first.
+// @version      1.1.0
+// @description  Archive (e) or delete (#) the highlighted email in Gmail's list without pressing x first, and jump to the first row with Home.
 // @author       shuaiyuancn
 // @license      MIT
 // @match        https://mail.google.com/mail/*
@@ -36,7 +36,7 @@
     return el && el.matches(ROW) && isVisible(el) ? el : null;
   };
 
-  const select = (row) => {
+  const toggleCheckbox = (row) => {
     const checkbox = row.querySelector('[role="checkbox"]');
     if (!checkbox) return;
     for (const type of ['mousedown', 'mouseup', 'click']) {
@@ -46,18 +46,41 @@
     }
   };
 
-  // Runs in the capture phase on window, before Gmail sees the key. The event
-  // is left alone, so Gmail then applies its own shortcut to the selected row.
+  // Focusing a row doesn't move Gmail's own cursor, but clicking its checkbox
+  // does. The second click restores the checkbox.
+  const moveTo = (row) => {
+    toggleCheckbox(row);
+    toggleCheckbox(row);
+  };
+
+  const goToFirstRow = (event) => {
+    if (event.shiftKey) return;
+    if (document.activeElement !== document.body && !highlightedRow()) return;
+    const first = [...document.querySelectorAll(ROW)].find(isVisible);
+    if (!first) return;
+    event.preventDefault();
+    moveTo(first);
+  };
+
+  // Runs in the capture phase on window, before Gmail sees the key. For KEYS
+  // the event is left alone, so Gmail then applies its own shortcut to the
+  // selected row.
   window.addEventListener(
     'keydown',
     (event) => {
-      if (!event.isTrusted || !KEYS.has(event.key)) return;
+      if (!event.isTrusted) return;
       if (event.ctrlKey || event.altKey || event.metaKey) return;
       // Holding the key down must not work through the whole inbox.
       if (event.repeat) return;
 
+      if (event.key === 'Home') {
+        goToFirstRow(event);
+        return;
+      }
+      if (!KEYS.has(event.key)) return;
+
       const row = highlightedRow();
-      if (row && !hasSelection()) select(row);
+      if (row && !hasSelection()) toggleCheckbox(row);
     },
     true,
   );
